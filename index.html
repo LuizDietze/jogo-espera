@@ -102,6 +102,11 @@ dt{color:#dedcd5}dd{margin:0;font-size:34px;line-height:1.15;font-variant-numeri
  #fim{padding:8px;justify-content:center;background:none}.alerta{padding:10px 14px;border-radius:12px}.alerta h2{font-size:22px}.alerta p{margin-top:2px}.alerta .bt{margin-top:8px;min-height:40px;font-size:20px}
  #resp{left:8px;right:8px;bottom:8px;padding:10px 12px;border-radius:12px}#resp h2{font-size:15px}#resp p{font-size:13px;margin-top:1px}#resp .bt{margin-top:8px;min-height:36px;font-size:18px}
 }
+#inicio{align-items:center;justify-content:center;text-align:center;background:#04070b59}
+#inicio #ir{align-self:center;display:flex;align-items:center;gap:16px;width:min(420px,100%);min-height:96px;margin:0;padding:12px 24px;border-radius:24px;font-size:28px;line-height:1.05;text-align:left}
+#cac{position:static;inset:auto;width:60px;height:60px;flex:none;opacity:1;transition:none}
+#inicio p{margin-top:14px;text-shadow:0 1px 8px #000}
+@media(max-height:260px){#inicio #ir{min-height:78px;gap:12px;padding:10px 16px;border-radius:18px;font-size:23px}#cac{width:48px;height:48px}#inicio p{margin-top:10px}}
 </style>
 </head>
 <body>
@@ -117,7 +122,7 @@ dt{color:#dedcd5}dd{margin:0;font-size:34px;line-height:1.15;font-variant-numeri
     <button class="ic" id="som" aria-label="Desligar o som"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path id="ondas" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg></button>
     <button class="ic" id="pausa" aria-label="Pausar" hidden><svg viewBox="0 0 24 24"><path d="M9 5.5v13M15 5.5v13"/></svg></button>
   </div>
-  <section class="tela on" id="inicio"><h1>Até onde você acelera?</h1><p>Pegue as vendas e desvie do que aparecer na pista. <span class="tecl">Use as setas ou arraste com o mouse. </span><span class="toq">Arraste o dedo para os lados.</span></p><p class="fila">Seu atendimento continua na fila enquanto você joga.</p><button class="bt" id="ir" disabled>Carregando</button></section>
+  <section class="tela on" id="inicio"><button class="bt" id="ir" disabled><canvas id="cac" width="96" height="96" aria-hidden="true"></canvas><span id="irt">Carregando</span></button><p>Pegue as vendas e desvie do resto. <span class="tecl">Use as setas ou arraste.</span><span class="toq">Arraste o dedo para os lados.</span></p></section>
   <section class="tela" id="parado"><h2>Pausado</h2><button class="bt" id="volta">Continuar</button></section>
   <section class="tela" id="fim" role="alertdialog" aria-labelledby="ftit" aria-describedby="fres"><div class="alerta">
     <h2 id="ftit">Fim da corrida</h2>
@@ -487,7 +492,7 @@ async function inicia() {
   for (const [k, w, h] of [['l', MOVEL ? 1536 : 2560, MOVEL ? 1024 : 1536], ['f', 1024, 512]]) { const t = txt(w, h, gl.DEPTH_COMPONENT24, 0, 0, { cmp: 1 }), f = quadroDe(t, gl.DEPTH_ATTACHMENT); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); sombra[k] = { t, f, w, h }; }
   vaoS = gl.createVertexArray(); gl.bindVertexArray(vaoS); bufS = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufS); gl.bufferData(gl.ARRAY_BUFFER, dados.byteLength, gl.DYNAMIC_DRAW); [[3, 0], [2, 3], [4, 5], [1, 9]].forEach(([n, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, NF * 4, o * 4); }); gl.bindVertexArray(null);
   amostra = gl.createSampler(); gl.samplerParameteri(amostra, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.samplerParameteri(amostra, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.samplerParameteri(amostra, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.samplerParameteri(amostra, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.samplerParameteri(amostra, gl.TEXTURE_COMPARE_MODE, gl.NONE); gl.bindSampler(13, amostra);
-  await Promise.all(imgs); mede(); pronto = true; desenha(); cx.classList.add('pronto'); $('#ir').disabled = false; $('#ir').textContent = 'Correr'; antes = performance.now(); requestAnimationFrame(quadro);
+  await Promise.all(imgs); mede(); pronto = true; desenha(); cx.classList.add('pronto'); $('#ir').disabled = false; $('#irt').textContent = 'Que tal jogar um pouco enquanto espera?'; antes = performance.now(); requestAnimationFrame(quadro);
 }
 function fatia(n, a, w, t) { gl.bindFramebuffer(gl.FRAMEBUFFER, n.f); gl.viewport(0, 0, n.t.w, n.t.h); gl.enable(gl.SCISSOR_TEST); const x = Math.floor(a * n.t.w), x1 = Math.floor((a + w) * n.t.w + .001); gl.scissor(x, 0, x1 - x, n.t.h); liga(5, tex_[5]); liga(10, tex_[10], gl.TEXTURE_3D); gl.useProgram(P.nuv); gl.uniform1f(u(P.nuv, 'tn'), t); gl.uniform1f(u(P.nuv, 'sem'), (t * 7.3) % 91); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); tri(); gl.disable(gl.SCISSOR_TEST); }
 function mede() {
@@ -679,8 +684,10 @@ for (const n of ['pointerup', 'pointercancel']) cx.addEventListener(n, e => { if
 $('#ir').onclick = $('#denovo').onclick = comeca; $('#volta').onclick = () => pausa(false); $('#pausa').onclick = () => pausa(true); $('#som').onclick = e => { som.troca(); e.currentTarget.blur(); };
 addEventListener('blur', () => { tecla.e = tecla.d = 0; pausa(true); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { para(); pausa(true); som.cala(); } });
 addEventListener('resize', () => { mede(); }); cx.addEventListener('contextmenu', e => e.preventDefault());
-const falha = e => { console.warn(e); $('#ir').textContent = 'Seu navegador não abre este jogo'; };
+const falha = e => { console.warn(e); $('#irt').textContent = 'Seu navegador não abre este jogo'; };
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); pronto = false; falha('contexto perdido'); });
+// cacto da Cakto no botao: o desenho vem branco no preto, o claro vira a tinta
+{ const im = new Image(); im.onload = () => { const g = $('#cac').getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, 96, 96); const d = g.getImageData(0, 0, 96, 96); for (let i = 0; i < d.data.length; i += 4) { d.data[i + 3] = d.data[i] * d.data[i + 3] / 255; d.data[i] = 3; d.data[i + 1] = 21; d.data[i + 2] = 11; } g.putImageData(d, 0, 0); }; im.src = IMG.cacto; }
 // conversa com a pagina que abriu o jogo: ela manda pausar, o jogo pede para sair
 const dentro = window.parent !== window; document.documentElement.classList.toggle('chat', dentro); $('#outra').hidden = dentro;
 $('#sair').onclick = () => parent.postMessage({ caktoGP: 'sair' }, '*');
