@@ -669,7 +669,7 @@ const dentro = window.parent !== window; $('#sair').hidden = !dentro; $('#outra'
 $('#sair').onclick = () => parent.postMessage({ caktoGP: 'sair' }, '*');
 addEventListener('message', e => { if (e.source === parent && e.data) { if (e.data.caktoGP === 'pausa') pausa(true); if (e.data.caktoGP === 'segue') pausa(false); } });
 // aviso de resposta: o link do chat traz o numero da conversa em #c=
-const CONSULTA = '', conversa = (location.hash.match(/^#c=([a-f0-9]{24})$/) || [])[1], TITULO = document.title;
+const CONSULTA = 'https://script.google.com/macros/s/AKfycbw8RUOMAO5uu_hnkK_5tBG1BdaDkJ6qHYRZZGg3OI-JCc4hAzZV_1qtVH9L4yoBgFYb/exec', conversa = (location.hash.match(/^#c=([a-f0-9]{24})$/) || [])[1], TITULO = document.title;
 let vista = null, pisca = 0;
 const calaTitulo = () => { clearInterval(pisca); pisca = 0; document.title = TITULO; };
 function respondeu() {
@@ -679,7 +679,7 @@ function respondeu() {
 $('#resp-ok').onclick = () => { $('#resp').hidden = true; calaTitulo(); pausa(false); };
 async function consulta() {
   try {
-    const r = await (await fetch(CONSULTA + '?c=' + conversa, { cache: 'no-store' })).json();
+    const r = await (await fetch(CONSULTA + '?t=' + conversa, { cache: 'no-store' })).json();
     if (r.ok) { if (vista !== null && r.ultima && r.ultima !== vista) respondeu(); vista = r.ultima; }
   } catch (e) { console.warn('aviso de resposta fora do ar', e); }
   setTimeout(consulta, 15000);
