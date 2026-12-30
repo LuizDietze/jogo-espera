@@ -88,6 +88,20 @@ dt{color:#dedcd5}dd{margin:0;font-size:34px;line-height:1.15;font-variant-numeri
 #jogo:has(#resp:not([hidden])) .tela{opacity:0;visibility:hidden}
 #resp h2{font:600 22px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:0}#resp p{margin-top:6px}
 #resp .bt{width:100%;margin-top:16px;min-height:48px;font-size:22px}#resp :focus-visible{outline-color:#0b1a13}
+.chat #jogo:not(.jogando){touch-action:auto}
+.chat .fila,.chat #conta,.chat #sair,.chat #outra{display:none!important}
+@media(max-height:260px){
+ .tela,.tela.on{padding:10px 14px;justify-content:flex-end;background:linear-gradient(0deg,#04070be0 0,#04070b66 60%,#04070b00 100%)}
+ h1{font-size:23px;max-width:none}h2{font-size:23px}
+ .tela p{margin-top:2px;font-size:13px;line-height:1.3;max-width:none}
+ .bt{align-self:flex-start;margin-top:8px;min-height:40px;padding:0 22px;font-size:20px}
+ .hud{padding:8px 12px 0}.num{font-size:28px}.rot{font-size:11px}.dir{margin-right:0;padding-top:0;position:absolute;left:44%;top:8px;text-align:left}
+ .combo{font-size:16px;position:absolute;left:100%;top:2px;margin-left:6px}
+ .aviso{font-size:24px;top:36%}
+ .bts{top:2px;right:4px}.ic{width:36px;height:36px;padding:8px}.ic svg{width:20px;height:20px}
+ #fim{padding:8px;justify-content:center;background:none}.alerta{padding:10px 14px;border-radius:12px}.alerta h2{font-size:22px}.alerta p{margin-top:2px}.alerta .bt{margin-top:8px;min-height:40px;font-size:20px}
+ #resp{left:8px;right:8px;bottom:8px;padding:10px 12px;border-radius:12px}#resp h2{font-size:15px}#resp p{font-size:13px;margin-top:1px}#resp .bt{margin-top:8px;min-height:36px;font-size:18px}
+}
 </style>
 </head>
 <body>
@@ -615,7 +629,10 @@ function desenha() {
 }
 
 let lento = 0, mq = 16, mqAnt = 0, escAnt = 1, fixo = false;
+let pula = 0;
 function quadro(t) {
+  // no chat, tela parada desenha 1 a cada 6 quadros: a conversa pode ficar aberta por horas
+  if (window.parent !== window && pronto && modo !== 'jogo' && modo !== 'batida' && ++pula % 6) { antes = t; requestAnimationFrame(quadro); return; }
   const bruto = t - antes, dt = Math.min(.05, bruto / 1000 || .016); antes = t; if (!pronto) return;
   if (modo !== 'pausa') { const n = dt > .02 ? 2 : 1; for (let i = 0; i < n; i++) passo(dt / n); }
   desenha(); mq = mix(mq, Math.min(bruto, 60), .04); // aparelho lento: diminui a resolucao aos poucos
@@ -665,11 +682,11 @@ addEventListener('resize', () => { mede(); }); cx.addEventListener('contextmenu'
 const falha = e => { console.warn(e); $('#ir').textContent = 'Seu navegador não abre este jogo'; };
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); pronto = false; falha('contexto perdido'); });
 // conversa com a pagina que abriu o jogo: ela manda pausar, o jogo pede para sair
-const dentro = window.parent !== window; $('#sair').hidden = !dentro; $('#outra').hidden = dentro;
+const dentro = window.parent !== window; document.documentElement.classList.toggle('chat', dentro); $('#outra').hidden = dentro;
 $('#sair').onclick = () => parent.postMessage({ caktoGP: 'sair' }, '*');
 addEventListener('message', e => { if (e.source === parent && e.data) { if (e.data.caktoGP === 'pausa') pausa(true); if (e.data.caktoGP === 'segue') pausa(false); } });
 // aviso de resposta: o link do chat traz o numero da conversa em #c=
-const CONSULTA = 'https://script.google.com/macros/s/AKfycbw8RUOMAO5uu_hnkK_5tBG1BdaDkJ6qHYRZZGg3OI-JCc4hAzZV_1qtVH9L4yoBgFYb/exec', conversa = (location.hash.match(/^#c=([a-f0-9]{24})$/) || [])[1], TITULO = document.title;
+const CONSULTA = '', conversa = (location.hash.match(/^#c=([a-f0-9]{24})$/) || [])[1], TITULO = document.title;
 let vista = null, pisca = 0;
 const calaTitulo = () => { clearInterval(pisca); pisca = 0; document.title = TITULO; };
 function respondeu() {
@@ -684,7 +701,8 @@ async function consulta() {
   } catch (e) { console.warn('aviso de resposta fora do ar', e); }
   setTimeout(consulta, 15000);
 }
-if (CONSULTA && conversa && !dentro) consulta();
+if (dentro) $('#resp-p').textContent = 'A mensagem está logo abaixo, no chat.';
+if (CONSULTA && conversa) consulta();
 tela('inicio'); if (gl) inicia().catch(falha); else falha('sem WebGL2');
 if (location.hash === '#teste') window.JG = { get e() { return { modo, D, dist, v, x, vendas, bonus, mq, esc, obs: obs.length, moe: moe.length, nv, pontos: pontos() }; }, passo, desenha, comeca, vai(a) { alvo = a; }, moedas: () => moe.map(m => [m.x, m.z - D]), get obs() { return obs.map(o => ({ x: o.x, z: o.z - D, w: o.w })); }, tempo(s) { tj = s; }, pausa, livre(z) { return obs.filter(o => Math.abs(o.z - z) < 6); }, leve(q) { leve = q; mede(); }, tam(e) { esc = e; fixo = true; mede(); }, gl };
 }
