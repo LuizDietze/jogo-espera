@@ -1,0 +1,5 @@
+Modelo 3D do carro: Car Concept, de Eric Chadwick / Darmstadt Graphics Group (DGG), modificado.
+Licenca CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Origem: Khronos glTF Sample Assets (CarConcept)
+
+Jogo original: Cakto Grand Prix, de gvlon (https://github.com/gvlon/cakto-grand-prix-jogo), adaptado com autorização.
